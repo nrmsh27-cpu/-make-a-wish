@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bir Arzu Tut ✨</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: #05000d;
+    color: white;
+}
+
+canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+}
+
+.container {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.card {
+    width: min(90%, 430px);
+    padding: 35px 25px;
+    text-align: center;
+    border-radius: 28px;
+    background: rgba(20, 5, 35, 0.72);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(15px);
+    box-shadow: 0 0 50px rgba(170, 80, 255, 0.2);
+}
+
+h1 {
+    font-size: 34px;
+    margin-bottom: 15px;
+}
+
+.subtitle {
+    color: #d8c5e8;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    color: white;
+    font-size: 17px;
+    padding: 14px 25px;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #8b3dff, #d45cff);
+    box-shadow: 0 0 25px rgba(180, 80, 255, 0.35);
+    transition: 0.25s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+textarea {
+    width: 100%;
+    height: 120px;
+    resize: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 18px;
+    padding: 15px;
+    margin-bottom: 18px;
+    color: white;
+    background: rgba(255,255,255,0.07);
+    outline: none;
+    font-size: 16px;
+}
+
+textarea::placeholder {
+    color: #bba8c9;
+}
+
+.hidden {
+    display: none;
+}
+
+.moon {
+    font-size: 65px;
+    margin-bottom: 15px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%,100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-12px);
+    }
+}
+
+.loading {
+    font-size: 18px;
+    margin-top: 15px;
+    color: #dfc7ff;
+}
+
+.result {
+    font-size: 20px;
+    line-height: 1.7;
+    color: #f0dcff;
+}
+
+.star {
+    position: fixed;
+    width: 4px;
+    height: 4px;
+    background: white;
+    border-radius: 50%;
+    z-index: 1;
+    animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+    from {
+        opacity: 0.2;
+        transform: scale(0.7);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.4);
+    }
+}
+
+.shooting-star {
+    position: fixed;
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, white);
+    transform: rotate(-35deg);
+    z-index: 1;
+    animation: shoot 1.5s linear forwards;
+}
+
+@keyframes shoot {
+    0% {
+        transform: translate(0,0) rotate(-35deg);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-500px,500px) rotate(-35deg);
+        opacity: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars"></canvas>
+
+<div class="container">
+
+    <!-- FIRST SCREEN -->
+    <div class="card" id="welcome">
+        <div class="moon">🌙</div>
+
+        <h1>Bir arzu tut ✨</h1>
+
+        <p class="subtitle">
+            Bu gecə bir arzu tut.<br>
+            Amma heç kimə demə...
+        </p>
+
+        <button onclick="startWish()">
+            Arzumu tuturam ✨
+        </button>
+    </div>
+
+
+    <!-- WISH SCREEN -->
+    <div class="card hidden" id="wishBox">
+
+        <h1>🌌 Arzunu yaz</h1>
+
+        <p class="subtitle">
+            Nə arzuladığını bura yaz.
+            <br>
+            Narahat olma, bunu heç kim görməyəcək.
+        </p>
+
+        <textarea
+            id="wish"
+            placeholder="Arzunu buraya yaz..."
+        ></textarea>
+
+        <button onclick="sendWish()">
+            Arzunu kainata göndər 🌠
+        </button>
+
+    </div>
+
+
+    <!-- LOADING SCREEN -->
+    <div class="card hidden" id="loading">
+
+        <div class="moon">🌠</div>
+
+        <h1>Arzun göndərilir...</h1>
+
+        <p class="loading" id="loadingText">
+            Ulduzlar səni eşidir...
+        </p>
+
+    </div>
+
+
+    <!-- RESULT -->
+    <div class="card hidden" id="result">
+
+        <div class="moon">✨</div>
+
+        <h1>Arzun kainata çatdı 💜</h1>
+
+        <p class="result">
+            Bəzən bir arzunun gerçəkləşməsi üçün
+            sadəcə onu ürəkdən istəmək kifayətdir.
+            <br><br>
+            Bəlkə də düşündüyündən daha yaxındır... 🌙
+        </p>
+
+        <br>
+
+        <button onclick="location.reload()">
+            Yenidən arzu tut ✨
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   STAR BACKGROUND
+========================= */
+
+const canvas = document.getElementById("stars");
+const ctx = canvas.getContext("2d");
+
+let stars = [];
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+resizeCanvas();
+
+window.addEventListener("resize", resizeCanvas);
+
+for (let i = 0; i < 160; i++) {
+
+    stars.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        size: Math.random() * 2,
+        speed: Math.random() * 0.4 + 0.1
+    });
+
+}
+
+function animateStars() {
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    stars.forEach(star => {
+
+        ctx.beginPath();
+
+        ctx.arc(
+            star.x,
+            star.y,
+            star.size,
+            0,
+            Math.PI * 2
+        );
+
+        ctx.fillStyle = "white";
+
+        ctx.globalAlpha =
+            Math.random() * 0.6 + 0.3;
+
+        ctx.fill();
+
+        star.y -= star.speed;
+
+        if (star.y < 0) {
+            star.y = canvas.height;
+        }
+
+    });
+
+    ctx.globalAlpha = 1;
+
+    requestAnimationFrame(animateStars);
+}
+
+animateStars();
+
+
+/* =========================
+   SCREEN FUNCTIONS
+========================= */
+
+function hideAll() {
+
+    document
+        .querySelectorAll(".card")
+        .forEach(card => {
+            card.classList.add("hidden");
+        });
+
+}
+
+
+function startWish() {
+
+    hideAll();
+
+    document
+        .getElementById("wishBox")
+        .classList.remove("hidden");
+
+}
+
+
+function sendWish() {
+
+    const wish =
+        document
+        .getElementById("wish")
+        .value
+        .trim();
+
+    if (wish === "") {
+
+        alert("Əvvəlcə bir arzu tut ✨");
+
+        return;
+    }
+
+    hideAll();
+
+    document
+        .getElementById("loading")
+        .classList.remove("hidden");
+
+    shootingStar();
+
+    const messages = [
+
+        "Ulduzlar səni eşidir...",
+
+        "Arzun kainata göndərilir...",
+
+        "Bir az səbir... ✨",
+
+        "Bəlkə də artıq gerçəkləşməyə başlayıb...",
+
+        "Arzun qorunur... 🌙"
+
+    ];
+
+    let i = 0;
+
+    const interval = setInterval(() => {
+
+        document
+            .getElementById("loadingText")
+            .textContent = messages[i];
+
+        i++;
+
+        if (i >= messages.length) {
+
+            clearInterval(interval);
+
+            setTimeout(() => {
+
+                hideAll();
+
+                document
+                    .getElementById("result")
+                    .classList.remove("hidden");
+
+            }, 800);
+
+        }
+
+    }, 1000);
+
+}
+
+
+/* =========================
+   SHOOTING STAR
+========================= */
+
+function shootingStar() {
+
+    const star =
+        document.createElement("div");
+
+    star.className = "shooting-star";
+
+    star.style.left =
+        Math.random() * window.innerWidth + "px";
+
+    star.style.top =
+        Math.random() * window.innerHeight / 2 + "px";
+
+    document.body.appendChild(star);
+
+    setTimeout(() => {
+        star.remove();
+    }, 1500);
+
+}
+
+</script>
+
+</body>
+</html>
